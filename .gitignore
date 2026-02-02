@@ -1,0 +1,8 @@
+# local
+.DS_Store
+
+# keep raw scratch out of git
+scratch/
+
+# secrets
+.env
