@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
 """
 Export TEC onchain activity (token transfers + contract event logs) for Gnosis and
-Optimism into raw/onchain/, using the unified Etherscan V2 API.
+Optimism into raw/onchain/.
 
-Since Aug 2025, Etherscan uses ONE API key across all chains via a `chainid` param
-(the old api.gnosisscan.io / api-optimistic.etherscan.io endpoints are deprecated).
-
-  1. Create one free key at https://etherscan.io/myapikey  (sign in -> API Keys -> Add)
-  2. export ETHERSCAN_API_KEY=...
+Per-chain explorer (both return Etherscan-compatible {status, message, result}):
+  - Gnosis   -> Etherscan V2 API (needs a free ETHERSCAN_API_KEY; create at
+               https://etherscan.io/myapikey). Gnosis (chainid 100) IS on the free tier.
+  - Optimism -> Blockscout (https://optimism.blockscout.com/api). FREE, no key.
+               (Etherscan's *free* tier does NOT cover Optimism, so we use Blockscout.)
 
 Usage:
-  ETHERSCAN_API_KEY=... python export_onchain.py --out ../../raw/onchain --sleep 0.25
+  ETHERSCAN_API_KEY=... python export_onchain.py --sleep 0.25          # both chains
+  python export_onchain.py --chains optimism --sleep 0.5               # Optimism only (no key)
 
 Outputs raw, source-native JSON per (chain, contract):
   raw/onchain/<chain>/transfers_<label>.json
@@ -25,8 +26,10 @@ import time
 import urllib.request
 import urllib.error
 
-API_BASE = "https://api.etherscan.io/v2/api"
-CHAIN_IDS = {"gnosis": 100, "optimism": 10}
+EXPLORERS = {
+    "gnosis": {"kind": "etherscan", "base": "https://api.etherscan.io/v2/api", "chainid": 100},
+    "optimism": {"kind": "blockscout", "base": "https://optimism.blockscout.com/api"},
+}
 
 # Mirror of meta/ONCHAIN_ADDRESSES.md (label -> address)
 ADDRESSES = {
@@ -48,22 +51,6 @@ ADDRESSES = {
 TOKENS = {"TEC_token"}
 
 
-def call(chain_id: int, params: dict, key: str, sleep: float, attempt: int = 0):
-    params = {**params, "chainid": chain_id, "apikey": key}
-    qs = "&".join(f"{k}={v}" for k, v in params.items())
-    req = urllib.request.Request(f"{API_BASE}?{qs}", headers={"User-Agent": "tec-archive/1.0"})
-    try:
-        with urllib.request.urlopen(req, timeout=60) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-    except urllib.error.HTTPError as e:
-        if attempt < 5:
-            time.sleep(2 ** attempt)
-            return call(chain_id, params, key, sleep, attempt + 1)
-        raise
-    time.sleep(sleep)
-    return data
-
-
 def _blk(v):
     if v is None or v == "":
         return 0
@@ -73,30 +60,53 @@ def _blk(v):
     return int(v)
 
 
-def fetch_paged(chain_id, base_params, key, sleep, offset):
-    """Walk by block range to get past Etherscan's hard 10k-window cap.
+def call(explorer, params, key, sleep, attempt=0):
+    p = dict(params)
+    if explorer["kind"] == "etherscan":
+        p["chainid"] = explorer["chainid"]
+        p["apikey"] = key
+    else:  # blockscout: no chainid; an optional key only raises rate limits
+        bs_key = os.environ.get("BLOCKSCOUT_API_KEY")
+        if bs_key:
+            p["apikey"] = bs_key
+    qs = "&".join(f"{k}={v}" for k, v in p.items())
+    req = urllib.request.Request(f"{explorer['base']}?{qs}", headers={"User-Agent": "tec-archive/1.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=90) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        if attempt < 5:
+            time.sleep(2 ** attempt)
+            return call(explorer, params, key, sleep, attempt + 1)
+        raise
+    time.sleep(sleep)
+    return data
 
-    Etherscan rejects page*offset > 10000, so instead we advance the lower block
-    bound to the highest block seen and re-query (overlap rows are de-duped).
-    Prints the API status/message if a query returns no usable rows (helps diagnose
-    empty chains or key/plan errors).
+
+def fetch_paged(explorer, base_params, key, sleep, offset):
+    """Collect all rows, advancing the lower block bound past explorer page caps.
+
+    Works for both Etherscan (10k window cap) and Blockscout (which ignores page/offset
+    and paginates by block). We advance the lower bound to the highest block seen and
+    re-query; overlapping rows are de-duplicated. Terminates when a query adds no new
+    rows or fails to advance.
     """
     lo_param = "startblock" if "startblock" in base_params else "fromBlock"
-    out, seen, lo = [], set(), _blk(base_params.get(lo_param, 0))
+    out, seen, lo, guard = [], set(), _blk(base_params.get(lo_param, 0)), 0
     while True:
-        data = call(chain_id, {**base_params, lo_param: lo, "offset": offset}, key, sleep)
+        guard += 1
+        if guard > 10000:
+            print(f"    [warn] pagination guard hit; stopping", file=sys.stderr)
+            break
+        data = call(explorer, {**base_params, lo_param: lo, "offset": offset}, key, sleep)
         result = data.get("result")
         if not isinstance(result, list):
-            # On errors Etherscan puts the real reason in `result` (message is often just "NOTOK")
-            print(f"    [api chain {chain_id}] status={data.get('status','?')} "
+            print(f"    [api {explorer['kind']}] status={data.get('status','?')} "
                   f"message={data.get('message')!r} result={str(result)[:200]!r}", file=sys.stderr)
             break
         if not result:
-            msg = data.get("message", "")
-            if msg and "No " not in msg and "found" not in msg.lower():
-                print(f"    [api chain {chain_id}] {data.get('status','?')}: {msg}", file=sys.stderr)
             break
-        maxblk = lo
+        added, maxblk = 0, lo
         for r in result:
             rid = (r.get("hash") or r.get("transactionHash", ""), str(r.get("logIndex", "")),
                    r.get("from", ""), r.get("to", ""), str(r.get("value", "")))
@@ -104,10 +114,11 @@ def fetch_paged(chain_id, base_params, key, sleep, offset):
                 continue
             seen.add(rid)
             out.append(r)
+            added += 1
             b = _blk(r.get("blockNumber"))
             if b > maxblk:
                 maxblk = b
-        if len(result) < offset or maxblk <= lo:
+        if added == 0 or maxblk <= lo:
             break
         lo = maxblk
     return out
@@ -121,24 +132,22 @@ def main():
     args = ap.parse_args()
 
     key = os.environ.get("ETHERSCAN_API_KEY")
-    if not key:
-        print("Set ETHERSCAN_API_KEY (one key works for all chains; create at https://etherscan.io/myapikey).",
-              file=sys.stderr)
-        sys.exit(2)
-
     for chain in args.chains:
-        chain_id = CHAIN_IDS[chain]
+        explorer = EXPLORERS[chain]
+        if explorer["kind"] == "etherscan" and not key:
+            print(f"[skip] {chain}: needs ETHERSCAN_API_KEY (free, https://etherscan.io/myapikey)", file=sys.stderr)
+            continue
         cdir = os.path.join(args.out, chain)
         os.makedirs(cdir, exist_ok=True)
         for label, addr in ADDRESSES[chain].items():
             if label in TOKENS:
-                rows = fetch_paged(chain_id, {"module": "account", "action": "tokentx",
+                rows = fetch_paged(explorer, {"module": "account", "action": "tokentx",
                                               "contractaddress": addr, "startblock": 0,
                                               "endblock": 99999999, "sort": "asc"}, key, args.sleep, 10000)
                 _dump(os.path.join(cdir, f"transfers_{label}.json"), {"chain": chain, "address": addr, "rows": rows})
                 print(f"  {chain}/{label}: {len(rows)} transfers")
-            # getLogs caps at 1000 rows/call, so use a smaller page size
-            rows = fetch_paged(chain_id, {"module": "logs", "action": "getLogs",
+            # getLogs typically caps at 1000 rows/call
+            rows = fetch_paged(explorer, {"module": "logs", "action": "getLogs",
                                           "address": addr, "fromBlock": 0, "toBlock": "latest"}, key, args.sleep, 1000)
             _dump(os.path.join(cdir, f"logs_{label}.json"), {"chain": chain, "address": addr, "rows": rows})
             print(f"  {chain}/{label}: {len(rows)} logs")

@@ -8,8 +8,8 @@ integrity is preserved. Fill in the export-run rows as each source is captured.
 | Source | Method / tool | Endpoint(s) | Credentials | Status |
 | --- | --- | --- | --- | --- |
 | Discourse forum | `pipelines/discourse/export_discourse.py` | `forum.tecommons.org` public read API (`/latest.json`, `/t/{id}.json`, `/t/{id}/posts.json`) | none (public); optional read API key for higher limits | not yet run |
-| Onchain (Gnosis, chainid 100) | `pipelines/onchain/export_onchain.py` | Etherscan V2 API (`tokentx`, `getLogs`) | `ETHERSCAN_API_KEY` (free, one key all chains) | not yet run |
-| Onchain (Optimism, chainid 10) | `pipelines/onchain/export_onchain.py` | Etherscan V2 API (`tokentx`, `getLogs`) | `ETHERSCAN_API_KEY` (free, one key all chains) | not yet run |
+| Onchain (Gnosis, chainid 100) | `pipelines/onchain/export_onchain.py` | Etherscan V2 API (`tokentx`, `getLogs`) | `ETHERSCAN_API_KEY` (free) | exported (20,368 transfers, 20,673 token logs) |
+| Onchain (Optimism) | `pipelines/onchain/export_onchain.py` | Blockscout API (`tokentx`, `getLogs`) — Etherscan free tier excludes Optimism | none (Blockscout is free) | pending re-run |
 | Discord | DiscordChatExporter or `pipelines/discord/export_discord.py` | Discord REST API v10 | `DISCORD_BOT_TOKEN` (bot in guild, Read Message History) | not yet run |
 | Telegram | (same `chat_message` schema) | Telegram export | account access | not yet run |
 
