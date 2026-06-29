@@ -30,6 +30,7 @@ TEC_PSEUDONYM_SALT=$(openssl rand -hex 16) \
 
 # 2) Onchain (free explorer API keys)
 GNOSISSCAN_API_KEY=xxx OPTIMISTIC_ETHERSCAN_API_KEY=yyy python onchain/export_onchain.py
+python onchain/normalize_onchain.py   # raw -> onchain_transfers.jsonl + onchain_events.jsonl
 
 # 3) Discord (bot token; bot must be in the guild — see discord/README.md)
 DISCORD_BOT_TOKEN=xxx python discord/export_discord.py --guild-id <GUILD_ID>
