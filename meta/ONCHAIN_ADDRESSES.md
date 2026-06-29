@@ -23,8 +23,8 @@ GnosisScan. Verify independently before relying on any single address.
 | Contract | Address |
 | --- | --- |
 | TEC token (Optimism) | 0x8fc7c1109c08904160d6ae36482b79814d45eb78 |
-| Redemption / claim contract (redemption dApp) | 0x55456B5a78b1EA17771caf0f99C7fEd7292670A5 |
-| TEC Claim (shutdown deployment) | 0x873f0EFeA1a72B2a5ff6ef755fF5Cbf80A324D43 |
+| Redemption / claim contract (operative — carries claim activity) | 0x55456B5a78b1EA17771caf0f99C7fEd7292670A5 |
+| TEC Claim (shutdown-repo deployment — unused, no on-chain activity) | 0x873f0EFeA1a72B2a5ff6ef755fF5Cbf80A324D43 |
 | TEC Claim Factory | 0xFEBBaABB9Afce6a61828893E52acf8BEF4b7D8e3 |
 | TEC Claim Implementation | 0x4C32c8517C1D61ff395F4E5d7aFf985fa49E0Ce6 |
 | Controlling owner (Safe) | 0x7eead728a790bb1801137349f7cc1e9dcd163b71 |
