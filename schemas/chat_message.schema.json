@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tecommons.org/archive/schemas/chat_message.schema.json",
+  "title": "Chat Message",
+  "description": "A normalized, de-identified chat message from Discord or Telegram. Unified schema across platforms.",
+  "type": "object",
+  "required": ["message_id", "platform", "channel", "created_at", "content"],
+  "additionalProperties": false,
+  "properties": {
+    "message_id": { "type": "string", "description": "Platform message id (string to preserve large snowflake ids)." },
+    "platform": { "type": "string", "enum": ["discord", "telegram"] },
+    "channel": { "type": "string", "description": "Human-readable channel/group name." },
+    "channel_id": { "type": "string" },
+    "thread": { "type": ["string", "null"], "description": "Thread name, if any." },
+    "created_at": { "type": "string", "format": "date-time" },
+    "edited_at": { "type": ["string", "null"], "format": "date-time" },
+    "author_ref": { "type": "string", "description": "Pseudonymized author reference (salted hash) or [REDACTED]." },
+    "content": { "type": "string", "description": "Message text, with names and PII redacted." },
+    "reply_to": { "type": ["string", "null"], "description": "message_id this is replying to." },
+    "reactions": { "type": ["integer", "null"] },
+    "has_attachments": { "type": "boolean", "default": false }
+  }
+}

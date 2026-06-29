@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tecommons.org/archive/schemas/forum_post.schema.json",
+  "title": "Forum Post",
+  "description": "A normalized, de-identified Discourse post within a topic.",
+  "type": "object",
+  "required": ["post_id", "topic_id", "post_number", "created_at", "content"],
+  "additionalProperties": false,
+  "properties": {
+    "post_id": { "type": "integer", "description": "Discourse post id (stable)." },
+    "topic_id": { "type": "integer" },
+    "post_number": { "type": "integer", "minimum": 1, "description": "Position within the topic." },
+    "reply_to_post_number": { "type": ["integer", "null"] },
+    "created_at": { "type": "string", "format": "date-time" },
+    "updated_at": { "type": ["string", "null"], "format": "date-time" },
+    "author_ref": { "type": "string", "description": "Pseudonymized author reference (salted hash) or [REDACTED]." },
+    "content": { "type": "string", "description": "Post body (markdown/cooked), with PII redacted." },
+    "content_format": { "type": "string", "enum": ["markdown", "html", "text"], "default": "markdown" },
+    "reactions": { "type": ["integer", "null"], "description": "Aggregate like/reaction count." },
+    "url": { "type": "string" }
+  }
+}

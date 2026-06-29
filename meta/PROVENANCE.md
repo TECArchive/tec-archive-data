@@ -1,10 +1,44 @@
 # Provenance
 
-This document records how data was collected, which credentials/permissions were used, and how integrity was preserved.
+Records how data was collected, which credentials/permissions were used, and how
+integrity is preserved. Fill in the export-run rows as each source is captured.
 
-Include:
-- Source systems (Discord/Discourse/onchain)
-- Export methods (API endpoints, tools, versions)
-- Time of export
-- Checksums/hashes
-- Storage locations for frozen raw exports
+## Source systems & methods
+
+| Source | Method / tool | Endpoint(s) | Credentials | Status |
+| --- | --- | --- | --- | --- |
+| Discourse forum | `pipelines/discourse/export_discourse.py` | `forum.tecommons.org` public read API (`/latest.json`, `/t/{id}.json`, `/t/{id}/posts.json`) | none (public); optional read API key for higher limits | not yet run |
+| Onchain (Gnosis) | `pipelines/onchain/export_onchain.py` | GnosisScan API (`tokentx`, `getLogs`) | `GNOSISSCAN_API_KEY` (free) | not yet run |
+| Onchain (Optimism) | `pipelines/onchain/export_onchain.py` | Optimistic Etherscan API (`tokentx`, `getLogs`) | `OPTIMISTIC_ETHERSCAN_API_KEY` (free) | not yet run |
+| Discord | DiscordChatExporter or `pipelines/discord/export_discord.py` | Discord REST API v10 | `DISCORD_BOT_TOKEN` (bot in guild, Read Message History) | not yet run |
+| Telegram | (same `chat_message` schema) | Telegram export | account access | not yet run |
+
+Contract addresses used for the onchain export are recorded in `meta/ONCHAIN_ADDRESSES.md`.
+
+## Export-run log
+
+Record one row per export run when performed:
+
+- Date (UTC):
+- Source:
+- Operator:
+- Tool + version:
+- Parameters (base URL, chains, channel ids, page caps):
+- Output path(s) in `/raw/`:
+- Record counts:
+- Notes / errors (link to KNOWN_GAPS entries):
+
+## Integrity
+
+- Raw exports are treated as **immutable** once frozen; do not edit by hand.
+- Each normalized dataset has an accompanying `meta/manifest_*.json` with SHA-256
+  checksums (written by `pipelines/lib/io_utils.write_manifest`).
+- Freeze raw exports and back them up in **at least two locations** before publication
+  (Publication Checklist gate A). Record those locations here.
+
+## De-identification
+
+- Names/PII redacted from free text via `pipelines/lib/redact.py` (same roster used for
+  the UNSCRUB documents; see `meta/REDACTION_LOG.md`).
+- Author handles pseudonymized with a secret salt (`TEC_PSEUDONYM_SALT`), not committed,
+  making the mapping irreversible.

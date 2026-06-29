@@ -1,0 +1,6 @@
+# Core pipelines use only the Python standard library (urllib, json, hashlib) so they
+# run anywhere without installs. Optional extras improve validation / NER redaction:
+
+jsonschema>=4.0      # validate normalized JSONL against schemas/
+spacy>=3.7           # optional: NER-assisted name detection for redaction
+# python -m spacy download en_core_web_sm   # model for spaCy NER

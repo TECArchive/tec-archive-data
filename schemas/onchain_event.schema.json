@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tecommons.org/archive/schemas/onchain_event.schema.json",
+  "title": "Onchain Event Log",
+  "description": "A normalized contract event log emitted by a TEC contract (ABC, Conviction Voting, claim, etc.).",
+  "type": "object",
+  "required": ["chain", "address", "tx_hash", "block_number", "timestamp", "topic0"],
+  "additionalProperties": false,
+  "properties": {
+    "chain": { "type": "string", "enum": ["gnosis", "optimism"] },
+    "address": { "type": "string", "pattern": "^0x[0-9a-fA-F]{40}$", "description": "Emitting contract." },
+    "contract_label": { "type": ["string", "null"], "description": "Human label, e.g. 'Augmented Bonding Curve'." },
+    "tx_hash": { "type": "string", "pattern": "^0x[0-9a-fA-F]{64}$" },
+    "log_index": { "type": ["integer", "null"] },
+    "block_number": { "type": "integer" },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "event_name": { "type": ["string", "null"], "description": "Decoded event name, if ABI available." },
+    "topic0": { "type": "string", "description": "Event signature hash (topics[0])." },
+    "topics": { "type": "array", "items": { "type": "string" } },
+    "data": { "type": "string", "description": "Raw, ABI-encoded non-indexed data." },
+    "decoded": { "type": ["object", "null"], "description": "Decoded parameters if an ABI was supplied." }
+  }
+}
