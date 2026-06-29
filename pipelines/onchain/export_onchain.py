@@ -64,18 +64,51 @@ def call(chain_id: int, params: dict, key: str, sleep: float, attempt: int = 0):
     return data
 
 
-def paged(chain_id, base_params, key, sleep):
-    """Etherscan caps results at 10k; page until a short page is returned."""
-    out, page = [], 1
+def _blk(v):
+    if v is None or v == "":
+        return 0
+    if isinstance(v, str):
+        s = v.strip()
+        return int(s[2:] or "0", 16) if s.lower().startswith("0x") else (int(s) if s else 0)
+    return int(v)
+
+
+def fetch_paged(chain_id, base_params, key, sleep, offset):
+    """Walk by block range to get past Etherscan's hard 10k-window cap.
+
+    Etherscan rejects page*offset > 10000, so instead we advance the lower block
+    bound to the highest block seen and re-query (overlap rows are de-duped).
+    Prints the API status/message if a query returns no usable rows (helps diagnose
+    empty chains or key/plan errors).
+    """
+    lo_param = "startblock" if "startblock" in base_params else "fromBlock"
+    out, seen, lo = [], set(), _blk(base_params.get(lo_param, 0))
     while True:
-        data = call(chain_id, {**base_params, "page": page, "offset": 10000}, key, sleep)
+        data = call(chain_id, {**base_params, lo_param: lo, "offset": offset}, key, sleep)
         result = data.get("result")
-        if not isinstance(result, list) or not result:
+        if not isinstance(result, list):
+            print(f"    [api chain {chain_id}] {data.get('status','?')}: "
+                  f"{str(data.get('message') or result)[:160]}", file=sys.stderr)
             break
-        out.extend(result)
-        if len(result) < 10000:
+        if not result:
+            msg = data.get("message", "")
+            if msg and "No " not in msg and "found" not in msg.lower():
+                print(f"    [api chain {chain_id}] {data.get('status','?')}: {msg}", file=sys.stderr)
             break
-        page += 1
+        maxblk = lo
+        for r in result:
+            rid = (r.get("hash") or r.get("transactionHash", ""), str(r.get("logIndex", "")),
+                   r.get("from", ""), r.get("to", ""), str(r.get("value", "")))
+            if rid in seen:
+                continue
+            seen.add(rid)
+            out.append(r)
+            b = _blk(r.get("blockNumber"))
+            if b > maxblk:
+                maxblk = b
+        if len(result) < offset or maxblk <= lo:
+            break
+        lo = maxblk
     return out
 
 
@@ -98,13 +131,14 @@ def main():
         os.makedirs(cdir, exist_ok=True)
         for label, addr in ADDRESSES[chain].items():
             if label in TOKENS:
-                rows = paged(chain_id, {"module": "account", "action": "tokentx",
-                                        "contractaddress": addr, "startblock": 0,
-                                        "endblock": 99999999, "sort": "asc"}, key, args.sleep)
+                rows = fetch_paged(chain_id, {"module": "account", "action": "tokentx",
+                                              "contractaddress": addr, "startblock": 0,
+                                              "endblock": 99999999, "sort": "asc"}, key, args.sleep, 10000)
                 _dump(os.path.join(cdir, f"transfers_{label}.json"), {"chain": chain, "address": addr, "rows": rows})
                 print(f"  {chain}/{label}: {len(rows)} transfers")
-            rows = paged(chain_id, {"module": "logs", "action": "getLogs",
-                                    "address": addr, "fromBlock": 0, "toBlock": "latest"}, key, args.sleep)
+            # getLogs caps at 1000 rows/call, so use a smaller page size
+            rows = fetch_paged(chain_id, {"module": "logs", "action": "getLogs",
+                                          "address": addr, "fromBlock": 0, "toBlock": "latest"}, key, args.sleep, 1000)
             _dump(os.path.join(cdir, f"logs_{label}.json"), {"chain": chain, "address": addr, "rows": rows})
             print(f"  {chain}/{label}: {len(rows)} logs")
     print("Done. Raw onchain data in", args.out)

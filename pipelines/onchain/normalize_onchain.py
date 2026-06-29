@@ -34,15 +34,20 @@ LABELS = {
 
 
 def to_int(v):
-    if v is None:
+    if v is None or v == "":
         return None
-    if isinstance(v, str) and v.startswith("0x"):
-        return int(v, 16)
+    if isinstance(v, str):
+        s = v.strip()
+        if s.lower().startswith("0x"):
+            body = s[2:]
+            return int(body, 16) if body else 0   # "0x" => 0
+        return int(s) if s else None
     return int(v)
 
 
 def iso(ts):
-    return datetime.datetime.utcfromtimestamp(to_int(ts)).isoformat() + "Z" if ts not in (None, "") else ""
+    n = to_int(ts)
+    return datetime.datetime.utcfromtimestamp(n).isoformat() + "Z" if n else ""
 
 
 def label_from_filename(path):
