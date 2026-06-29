@@ -87,8 +87,9 @@ def fetch_paged(chain_id, base_params, key, sleep, offset):
         data = call(chain_id, {**base_params, lo_param: lo, "offset": offset}, key, sleep)
         result = data.get("result")
         if not isinstance(result, list):
-            print(f"    [api chain {chain_id}] {data.get('status','?')}: "
-                  f"{str(data.get('message') or result)[:160]}", file=sys.stderr)
+            # On errors Etherscan puts the real reason in `result` (message is often just "NOTOK")
+            print(f"    [api chain {chain_id}] status={data.get('status','?')} "
+                  f"message={data.get('message')!r} result={str(result)[:200]!r}", file=sys.stderr)
             break
         if not result:
             msg = data.get("message", "")
