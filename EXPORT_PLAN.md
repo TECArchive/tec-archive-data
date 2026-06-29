@@ -28,7 +28,7 @@ credentials) and freezing the results.
 
 ## Credentials needed (to be provided by an operator)
 
-- `GNOSISSCAN_API_KEY`, `OPTIMISTIC_ETHERSCAN_API_KEY` — free explorer keys.
+- `ETHERSCAN_API_KEY` — one free Etherscan key works for all chains via the V2 API (the old per-explorer keys were deprecated in Aug 2025). Create at https://etherscan.io/myapikey.
 - `DISCORD_BOT_TOKEN` — a bot in the TEC guild with Read Message History.
 - `TEC_PSEUDONYM_SALT` — a random secret used for author pseudonymization (do not commit).
 - (optional) `DISCOURSE_API_KEY` / `DISCOURSE_API_USERNAME` — only for higher rate limits.

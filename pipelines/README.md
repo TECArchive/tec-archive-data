@@ -28,8 +28,8 @@ python discourse/export_discourse.py --base-url https://forum.tecommons.org --sl
 TEC_PSEUDONYM_SALT=$(openssl rand -hex 16) \
   python discourse/normalize_discourse.py --roster ../meta/redaction_roster.txt --authors hash
 
-# 2) Onchain (free explorer API keys)
-GNOSISSCAN_API_KEY=xxx OPTIMISTIC_ETHERSCAN_API_KEY=yyy python onchain/export_onchain.py
+# 2) Onchain (one free Etherscan V2 key works for all chains)
+ETHERSCAN_API_KEY=xxx python onchain/export_onchain.py
 python onchain/normalize_onchain.py   # raw -> onchain_transfers.jsonl + onchain_events.jsonl
 
 # 3) Discord (bot token; bot must be in the guild — see discord/README.md)
