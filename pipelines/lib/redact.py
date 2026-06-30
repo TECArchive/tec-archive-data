@@ -17,7 +17,19 @@ from typing import Iterable
 EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}\b")
 # Conservative phone matcher (international-ish); avoids matching long hashes.
 PHONE_RE = re.compile(r"(?<!\w)(?:\+?\d{1,3}[\s.\-]?)?(?:\(?\d{2,4}\)?[\s.\-]?){2,4}\d{2,4}(?!\w)")
+# Personal contact / social-profile URLs (a handle is personal PII). Org handles
+# are allow-listed so links to community channels are preserved.
+CONTACT_URL_RE = re.compile(
+    r"https?://(?:t\.me|twitter\.com|x\.com|(?:www\.)?linkedin\.com/in|instagram\.com|discord\.com/users|medium\.com/@)/?([A-Za-z0-9_.\-]+)",
+    re.I,
+)
+ORG_HANDLES = {"tecommons", "tepraise", "tokenengineeringcommons"}
 PLACEHOLDER = "[REDACTED]"
+
+
+def _contact_sub(m: "re.Match") -> str:
+    handle = (m.group(1) or "").lower()
+    return m.group(0) if handle in ORG_HANDLES else PLACEHOLDER
 
 
 def load_roster(path: str) -> list[str]:
@@ -50,10 +62,11 @@ def build_name_pattern(roster: Iterable[str]) -> re.Pattern | None:
 def redact_text(text: str, name_pattern: re.Pattern | None) -> str:
     if not text:
         return text
-    # Redact structured PII (emails, phones) first so a roster name inside an
-    # email/phone doesn't fragment the match, then redact roster names.
+    # Redact structured PII (emails, phones, personal contact URLs) first so a
+    # roster name inside one doesn't fragment the match, then redact roster names.
     text = EMAIL_RE.sub(PLACEHOLDER, text)
     text = PHONE_RE.sub(PLACEHOLDER, text)
+    text = CONTACT_URL_RE.sub(_contact_sub, text)
     if name_pattern is not None:
         text = name_pattern.sub(PLACEHOLDER, text)
     return text
