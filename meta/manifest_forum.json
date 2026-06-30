@@ -1,0 +1,15 @@
+{
+  "generated_at": "2026-06-29T23:15:16.477536Z",
+  "files": [
+    {
+      "file": "normalized/forum_topics.jsonl",
+      "bytes": 209049,
+      "sha256": "f6f3c6a039cf5e4fafecb7f4066159c3f7041b1a55c7685c81feeb59643b7d47"
+    },
+    {
+      "file": "normalized/forum_posts.jsonl",
+      "bytes": 4750060,
+      "sha256": "c0d558f08828a2953536261a065ddaabe714eda04613123fad031dd770ff53e6"
+    }
+  ]
+}

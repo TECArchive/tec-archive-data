@@ -1,0 +1,15 @@
+{
+  "generated_at": "2026-06-30T00:06:47.877757Z",
+  "files": [
+    {
+      "file": "normalized/onchain_transfers.jsonl",
+      "bytes": 12560415,
+      "sha256": "1ff545956e9eef73557d4c573edce1a363f308d5aeed3264fa32d1c68e1b8f2f"
+    },
+    {
+      "file": "normalized/onchain_events.jsonl",
+      "bytes": 20320012,
+      "sha256": "d8c50d24c4ad3e40ab3740d296ff6ce379b13dde841cd055489b9c35cd81c768"
+    }
+  ]
+}

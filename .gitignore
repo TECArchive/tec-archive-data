@@ -10,3 +10,6 @@ scratch/
 # python
 __pycache__/
 *.pyc
+
+# identity-bearing source exports — freeze/back up privately, do NOT publish
+raw/
