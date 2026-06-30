@@ -1,46 +1,39 @@
 # Redaction Log
 
-*Generated: 2026-06-29*
+*Generated: 2026-06-30 (roster cleaned of common-word false positives)*
 
-Records redactions applied to the UNSCRUB working documents before publication.
-
-## Rule
-
-- **Action:** personal names and usernames replaced with `[REDACTED]` (whole-word, case-insensitive), including heading-anchor slugs.
-- **Rationale:** remove personal identities per the Archival Policy while preserving the documentary record.
-- **Scope:** the six UNSCRUB source documents.
+Personal names and usernames replaced with `[REDACTED]` (whole-word, case-insensitive), including heading anchors, across the six UNSCRUB documents.
 
 ## Method
 
-1. Names parsed from meeting/onboarding headings (high-confidence roster).
-2. Human review of recurring capitalized terms (names kept, domain terms excluded).
-3. Named-entity-recognition (spaCy `en_core_web_sm`) sweep over the redacted output to catch rare one-off names; results human-reviewed and approved.
-4. Final deterministic replacement over the original documents.
+1. Names parsed from meeting/onboarding headings.
+2. Human review of recurring capitalized terms.
+3. spaCy NER sweep for rare names (human-approved).
+4. Common-word false positives (Data, Guide, Resources, Many, Crypto, Gathering, Recorder, Bear, Bell, Dare) removed from the roster.
 
 ## Coverage note
 
-The NER sweep ran over full text for five files and at ~66%% stride-sampled coverage for the 11.8MB Gravity Call notes (memory constraints). A final full-coverage NER pass on that file is recommended before publication. See `KNOWN_GAPS.md`.
+Full-text NER for five files; ~66%% stride-sampled for the 11.8MB Gravity Call notes (see KNOWN_GAPS).
 
 ## Totals
 
-- Roster size (terms redacted): **145**
-- Total replacements: **4221**
+- Roster size: **135**
+- Total replacements: **3865**
 
-## Per-file replacements
+## Per-file
 
-- Gravity Call notes (redacted).md: 1,082
-- Hatcher Outreach Notes from Onbarding. (redacted).md: 810
-- TEC Community Stewards Weekly Agenda (redacted).md: 1,197
-- TEC Params Tues & Sunday Syncs - Agenda (redacted).md: 56
-- TEC Transparency WG Agenda and Notes (redacted).md: 236
-- ☎ TEC Call Agenda & Notes (redacted).md: 840
+- Gravity Call notes (redacted).md: 926
+- Hatcher Outreach Notes from Onbarding. (redacted).md: 786
+- TEC Community Stewards Weekly Agenda (redacted).md: 1,139
+- TEC Params Tues & Sunday Syncs - Agenda (redacted).md: 51
+- TEC Transparency WG Agenda and Notes (redacted).md: 204
+- ☎ TEC Call Agenda & Notes (redacted).md: 759
 
-## Per-term replacement counts
+## Per-term counts
 
 - `juan`: 264
 - `livia`: 224
 - `griff`: 207
-- `data`: 190
 - `tamara`: 189
 - `bianca`: 157
 - `durgadas`: 143
@@ -63,7 +56,6 @@ The NER sweep ran over full text for five files and at ~66%% stride-sampled cove
 - `ygg`: 55
 - `zepti`: 52
 - `sem`: 52
-- `many`: 48
 - `edu`: 46
 - `sebnem`: 43
 - `juank`: 42
@@ -75,9 +67,6 @@ The NER sweep ran over full text for five files and at ~66%% stride-sampled cove
 - `jessicazartler`: 31
 - `mert`: 30
 - `jessica`: 29
-- `crypto`: 25
-- `guide`: 25
-- `bear`: 24
 - `paulo`: 23
 - `gideon`: 22
 - `suga`: 21
@@ -86,12 +75,10 @@ The NER sweep ran over full text for five files and at ~66%% stride-sampled cove
 - `mateo`: 19
 - `rx`: 19
 - `jeff`: 19
-- `resources`: 18
 - `metaverde`: 18
 - `dan`: 18
 - `katy`: 18
 - `gabi`: 16
-- `gathering`: 14
 - `gene`: 14
 - `enti`: 14
 - `luuk`: 14
@@ -112,7 +99,6 @@ The NER sweep ran over full text for five files and at ~66%% stride-sampled cove
 - `dani`: 9
 - `kris`: 9
 - `felix`: 9
-- `bell`: 8
 - `santiago`: 8
 - `federico`: 8
 - `anna`: 7
@@ -151,7 +137,6 @@ The NER sweep ran over full text for five files and at ~66%% stride-sampled cove
 - `paula`: 4
 - `contessa`: 3
 - `kuhn`: 3
-- `recorder`: 3
 - `chris`: 3
 - `catoya`: 3
 - `kristofer`: 3
@@ -174,7 +159,6 @@ The NER sweep ran over full text for five files and at ~66%% stride-sampled cove
 - `zach`: 1
 - `stef`: 1
 - `inna`: 1
-- `dare`: 1
 - `shahinmridha`: 1
 - `daud`: 1
 - `auryn`: 1
