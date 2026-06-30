@@ -4,18 +4,16 @@ Export TEC onchain activity (token transfers + contract event logs) for Gnosis a
 Optimism into raw/onchain/.
 
 Per-chain explorer (both return Etherscan-compatible {status, message, result}):
-  - Gnosis   -> Etherscan V2 API (needs a free ETHERSCAN_API_KEY; create at
-               https://etherscan.io/myapikey). Gnosis (chainid 100) IS on the free tier.
+  - Gnosis   -> Etherscan V2 API (needs free ETHERSCAN_API_KEY; https://etherscan.io/myapikey).
+               Gnosis (chainid 100) IS on the free tier. Block-range pagination.
   - Optimism -> Blockscout (https://optimism.blockscout.com/api). FREE, no key.
-               (Etherscan's *free* tier does NOT cover Optimism, so we use Blockscout.)
+               (Etherscan's free tier excludes Optimism.) Page-based pagination.
+
+A single failing endpoint is logged and skipped; it never aborts the whole run.
 
 Usage:
-  ETHERSCAN_API_KEY=... python export_onchain.py --sleep 0.25          # both chains
-  python export_onchain.py --chains optimism --sleep 0.5               # Optimism only (no key)
-
-Outputs raw, source-native JSON per (chain, contract):
-  raw/onchain/<chain>/transfers_<label>.json
-  raw/onchain/<chain>/logs_<label>.json
+  ETHERSCAN_API_KEY=... python export_onchain.py --sleep 0.25      # both chains
+  python export_onchain.py --chains optimism --sleep 0.5          # Optimism only (no key)
 """
 from __future__ import annotations
 import argparse
@@ -27,8 +25,10 @@ import urllib.request
 import urllib.error
 
 EXPLORERS = {
-    "gnosis": {"kind": "etherscan", "base": "https://api.etherscan.io/v2/api", "chainid": 100},
-    "optimism": {"kind": "blockscout", "base": "https://optimism.blockscout.com/api"},
+    "gnosis": {"kind": "etherscan", "base": "https://api.etherscan.io/v2/api",
+               "chainid": 100, "paginate": "block"},
+    "optimism": {"kind": "blockscout", "base": "https://optimism.blockscout.com/api",
+                 "paginate": "page"},
 }
 
 # Mirror of meta/ONCHAIN_ADDRESSES.md (label -> address)
@@ -47,7 +47,6 @@ ADDRESSES = {
         "TECClaim": "0x873f0EFeA1a72B2a5ff6ef755fF5Cbf80A324D43",
     },
 }
-# Which labels are ERC-20 tokens (export transfers) vs plain contracts (export logs)
 TOKENS = {"TEC_token"}
 
 
@@ -61,11 +60,13 @@ def _blk(v):
 
 
 def call(explorer, params, key, sleep, attempt=0):
+    """Return parsed JSON; on a persistent transport error return an error dict
+    (never raise) so one bad endpoint doesn't abort the run."""
     p = dict(params)
     if explorer["kind"] == "etherscan":
         p["chainid"] = explorer["chainid"]
         p["apikey"] = key
-    else:  # blockscout: no chainid; an optional key only raises rate limits
+    else:
         bs_key = os.environ.get("BLOCKSCOUT_API_KEY")
         if bs_key:
             p["apikey"] = bs_key
@@ -74,54 +75,80 @@ def call(explorer, params, key, sleep, attempt=0):
     try:
         with urllib.request.urlopen(req, timeout=90) as resp:
             data = json.loads(resp.read().decode("utf-8"))
-    except urllib.error.HTTPError as e:
-        if attempt < 5:
-            time.sleep(2 ** attempt)
+        time.sleep(sleep)
+        return data
+    except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError) as e:
+        if attempt < 3:
+            time.sleep(1.5 * (attempt + 1))
             return call(explorer, params, key, sleep, attempt + 1)
-        raise
-    time.sleep(sleep)
-    return data
+        return {"status": "0", "message": "TransportError", "result": str(e)}
+
+
+def _collect(result, seen, out):
+    added = 0
+    for r in result:
+        rid = (r.get("hash") or r.get("transactionHash", ""), str(r.get("logIndex", "")),
+               r.get("from", ""), r.get("to", ""), str(r.get("value", "")))
+        if rid in seen:
+            continue
+        seen.add(rid)
+        out.append(r)
+        added += 1
+    return added
 
 
 def fetch_paged(explorer, base_params, key, sleep, offset):
-    """Collect all rows, advancing the lower block bound past explorer page caps.
-
-    Works for both Etherscan (10k window cap) and Blockscout (which ignores page/offset
-    and paginates by block). We advance the lower bound to the highest block seen and
-    re-query; overlapping rows are de-duplicated. Terminates when a query adds no new
-    rows or fails to advance.
-    """
-    lo_param = "startblock" if "startblock" in base_params else "fromBlock"
-    out, seen, lo, guard = [], set(), _blk(base_params.get(lo_param, 0)), 0
-    while True:
-        guard += 1
-        if guard > 10000:
-            print(f"    [warn] pagination guard hit; stopping", file=sys.stderr)
-            break
-        data = call(explorer, {**base_params, lo_param: lo, "offset": offset}, key, sleep)
-        result = data.get("result")
-        if not isinstance(result, list):
-            print(f"    [api {explorer['kind']}] status={data.get('status','?')} "
-                  f"message={data.get('message')!r} result={str(result)[:200]!r}", file=sys.stderr)
-            break
-        if not result:
-            break
-        added, maxblk = 0, lo
-        for r in result:
-            rid = (r.get("hash") or r.get("transactionHash", ""), str(r.get("logIndex", "")),
-                   r.get("from", ""), r.get("to", ""), str(r.get("value", "")))
-            if rid in seen:
-                continue
-            seen.add(rid)
-            out.append(r)
-            added += 1
-            b = _blk(r.get("blockNumber"))
-            if b > maxblk:
-                maxblk = b
-        if added == 0 or maxblk <= lo:
-            break
-        lo = maxblk
+    """Page-based (Blockscout) or block-range (Etherscan) pagination. Logs and stops
+    on an API error rather than raising."""
+    out, seen = [], set()
+    mode = explorer.get("paginate", "block")
+    if mode == "page":
+        page = 1
+        while page <= 10000:
+            data = call(explorer, {**base_params, "page": page, "offset": offset}, key, sleep)
+            result = data.get("result")
+            if not isinstance(result, list):
+                print(f"    [api {explorer['kind']}] status={data.get('status','?')} "
+                      f"message={data.get('message')!r} result={str(result)[:160]!r}", file=sys.stderr)
+                break
+            if not result:
+                break
+            added = _collect(result, seen, out)
+            if added == 0 or len(result) < offset:
+                break
+            page += 1
+    else:  # block-range walking
+        lo_param = "startblock" if "startblock" in base_params else "fromBlock"
+        lo, guard = _blk(base_params.get(lo_param, 0)), 0
+        while guard < 10000:
+            guard += 1
+            data = call(explorer, {**base_params, lo_param: lo, "offset": offset}, key, sleep)
+            result = data.get("result")
+            if not isinstance(result, list):
+                print(f"    [api {explorer['kind']}] status={data.get('status','?')} "
+                      f"message={data.get('message')!r} result={str(result)[:160]!r}", file=sys.stderr)
+                break
+            if not result:
+                break
+            before = len(out)
+            _collect(result, seen, out)
+            maxblk = max([_blk(r.get("blockNumber")) for r in result] + [lo])
+            if len(out) == before or maxblk <= lo:
+                break
+            lo = maxblk
     return out
+
+
+def transfer_params(explorer, addr):
+    p = {"module": "account", "action": "tokentx", "contractaddress": addr, "sort": "asc"}
+    if explorer["kind"] == "etherscan":      # Blockscout returns empty if given a block window
+        p.update(startblock=0, endblock=99999999)
+    return p
+
+
+def log_params(explorer, addr):
+    to_block = "latest" if explorer["kind"] == "etherscan" else 99999999  # Blockscout 500s on 'latest'
+    return {"module": "logs", "action": "getLogs", "address": addr, "fromBlock": 0, "toBlock": to_block}
 
 
 def main():
@@ -137,18 +164,15 @@ def main():
         if explorer["kind"] == "etherscan" and not key:
             print(f"[skip] {chain}: needs ETHERSCAN_API_KEY (free, https://etherscan.io/myapikey)", file=sys.stderr)
             continue
+        offset = 1000 if explorer["kind"] == "blockscout" else 10000
         cdir = os.path.join(args.out, chain)
         os.makedirs(cdir, exist_ok=True)
         for label, addr in ADDRESSES[chain].items():
             if label in TOKENS:
-                rows = fetch_paged(explorer, {"module": "account", "action": "tokentx",
-                                              "contractaddress": addr, "startblock": 0,
-                                              "endblock": 99999999, "sort": "asc"}, key, args.sleep, 10000)
+                rows = fetch_paged(explorer, transfer_params(explorer, addr), key, args.sleep, offset)
                 _dump(os.path.join(cdir, f"transfers_{label}.json"), {"chain": chain, "address": addr, "rows": rows})
                 print(f"  {chain}/{label}: {len(rows)} transfers")
-            # getLogs typically caps at 1000 rows/call
-            rows = fetch_paged(explorer, {"module": "logs", "action": "getLogs",
-                                          "address": addr, "fromBlock": 0, "toBlock": "latest"}, key, args.sleep, 1000)
+            rows = fetch_paged(explorer, log_params(explorer, addr), key, args.sleep, min(offset, 1000))
             _dump(os.path.join(cdir, f"logs_{label}.json"), {"chain": chain, "address": addr, "rows": rows})
             print(f"  {chain}/{label}: {len(rows)} logs")
     print("Done. Raw onchain data in", args.out)
