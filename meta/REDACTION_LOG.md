@@ -163,3 +163,16 @@ Full-text NER for five files; ~66%% stride-sampled for the 11.8MB Gravity Call n
 - `daud`: 1
 - `auryn`: 1
 - `mcmillan`: 1
+
+---
+
+## Published primary documents (Gap 4)
+
+The 13 name-bearing source documents published to the public site's **Documents** section
+(forum timeline, Code of Conduct, Community Covenant, working-group manifestos, retirement
+records, process guidelines) were redacted with the same method: roster names + `@handles`
++ emails → `[REDACTED]`, then a spaCy NER audit of the originals. The audit surfaced six
+real names the roster had missed — **Loie, Alzuru, Foster, Gonzalez, Anderson, Rex** — which
+were added and re-redacted (verified zero remaining). The detailed forum timeline required
+only a single redaction; its other proper-noun mentions are projects/protocols (Allo,
+Balancer, Octant, etc.) and Conviction-Voting parameters ("Max Ratio"), not people.
