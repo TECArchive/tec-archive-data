@@ -176,3 +176,30 @@ real names the roster had missed — **Loie, Alzuru, Foster, Gonzalez, Anderson,
 were added and re-redacted (verified zero remaining). The detailed forum timeline required
 only a single redaction; its other proper-noun mentions are projects/protocols (Allo,
 Balancer, Octant, etc.) and Conviction-Voting parameters ("Max Ratio"), not people.
+
+---
+
+## Discord chat messages (Gap 3, chat dataset)
+
+De-identification applied by `pipelines/discord/normalize_discord.py` (via `run_normalize.sh`) to `normalized/chat_messages.jsonl`:
+
+1. **Author handles** → salted-HMAC pseudonyms (`anon_########`); 100% of 89,409 messages, zero real usernames remain.
+2. **Structured PII** → emails, phones, personal profile URLs (t.me / twitter / linkedin / etc., org handles allow-listed), and numeric mention IDs (`<@…>`) all `[REDACTED]`.
+3. **Participant names in message bodies** → redacted whole-word/case-insensitive from a **129-name roster**: the cleaned meeting-headings roster **plus 41 names confirmed via a spaCy PERSON-entity review of the in-scope chat** (e.g. Kristofer, Nic, Zargham, Jeanne, Satori, Shawn, Peter, Wilber, Michael, Anderson).
+
+### Method for the added chat names
+
+Full spaCy NER (`en_core_web_sm`) over all 36,490 non-empty in-scope messages produced 1,594 candidate person-entities; recurring candidates were human-reviewed, real people added to the roster, and noise (tools/orgs/tech terms — Twitter, Zoom, Notion, Blockchain, Quantifier, etc.) rejected.
+
+### Totals (in-scope set)
+
+- Roster size: **129**
+- Messages with a name redaction: **2,094**
+- Total participant-name redactions: **2,464**
+- Residual in-scope roster-name leaks: **0** (verified)
+
+### Deliberate non-redactions
+
+Four real first names were **left unredacted** because they collide with common words and would corrupt readable text: **Max** ("max supply"), **Mark** (verb), **Drew** ("drew a diagram"), **Foster** (verb). Decision recorded per stewardship judgment; reversible by adding them to `meta/redaction_roster.txt` and re-running.
+
+The roster itself (`meta/redaction_roster.txt`) is a list of real names and is **gitignored** — never published.

@@ -13,3 +13,8 @@ __pycache__/
 
 # identity-bearing source exports — freeze/back up privately, do NOT publish
 raw/
+
+# private redaction material
+meta/redaction_roster.txt
+normalized/*.prescrub.jsonl
+meta/ner_candidates.json

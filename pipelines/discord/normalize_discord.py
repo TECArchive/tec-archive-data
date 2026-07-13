@@ -38,9 +38,15 @@ def main():
     ap.add_argument("--out", default=os.path.join(os.path.dirname(__file__), "..", "..", "normalized"))
     ap.add_argument("--meta", default=os.path.join(os.path.dirname(__file__), "..", "..", "meta"))
     ap.add_argument("--roster", default=None)
+    ap.add_argument("--channel-map", default=os.path.join(os.path.dirname(__file__), "..", "..", "meta", "channel_map.json"),
+                    help="JSON mapping channel_id -> {name, section, scope}")
     ap.add_argument("--authors", choices=["hash", "redact", "keep"], default="hash")
     args = ap.parse_args()
     name_pat = build_name_pattern(load_roster(args.roster)) if args.roster else None
+    cmap = {}
+    if args.channel_map and os.path.exists(args.channel_map):
+        with open(args.channel_map, encoding="utf-8") as fh:
+            cmap = json.load(fh)
 
     recs = []
     for path in sorted(glob.glob(os.path.join(args.raw, "*.json"))):
@@ -48,14 +54,19 @@ def main():
             continue
         with open(path, encoding="utf-8") as fh:
             raw = json.load(fh)
-        cname = channel_name(raw, os.path.splitext(os.path.basename(path))[0])
+        file_cid = os.path.splitext(os.path.basename(path))[0]
+        cname = channel_name(raw, file_cid)
         for m in iter_messages(raw):
             author = (m.get("author") or {}).get("username") or (m.get("author") or {}).get("name") or ""
+            cid = str(m.get("channel_id", "")) or file_cid
+            cinfo = cmap.get(cid, {})
             recs.append({
                 "message_id": str(m.get("id", "")),
                 "platform": "discord",
-                "channel": cname,
-                "channel_id": str(m.get("channel_id", "")),
+                "channel": cinfo.get("name", cname),
+                "channel_id": cid,
+                "section": cinfo.get("section", "Unmapped"),
+                "scope": cinfo.get("scope", "include"),
                 "thread": None,
                 "created_at": m.get("timestamp", ""),
                 "edited_at": m.get("edited_timestamp") or m.get("timestampEdited"),

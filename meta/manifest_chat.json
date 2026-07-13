@@ -1,0 +1,10 @@
+{
+  "generated_at": "2026-07-13T18:52:05.188829Z",
+  "files": [
+    {
+      "file": "normalized/chat_messages.jsonl",
+      "bytes": 39008051,
+      "sha256": "291cc671876f4a4a28f96061f6bb5a66281e047c29733416875b60d57e17513c"
+    }
+  ]
+}

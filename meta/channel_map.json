@@ -1,0 +1,427 @@
+{
+  "1040551466156429333": {
+    "name": "Start Here",
+    "section": "Information",
+    "scope": "include"
+  },
+  "831938823172653076": {
+    "name": "Announcements",
+    "section": "Information",
+    "scope": "include"
+  },
+  "810183289863798815": {
+    "name": "Verification Community",
+    "section": "Information",
+    "scope": "include"
+  },
+  "821767026321391667": {
+    "name": "intro",
+    "section": "Information",
+    "scope": "include"
+  },
+  "810180622165213218": {
+    "name": "general",
+    "section": "Information",
+    "scope": "include"
+  },
+  "810180622165213214": {
+    "name": "support",
+    "section": "Information",
+    "scope": "include"
+  },
+  "1151937727873437807": {
+    "name": "community vc",
+    "section": "Information",
+    "scope": "include"
+  },
+  "1265041672740536567": {
+    "name": "meeting room vc",
+    "section": "Information",
+    "scope": "include"
+  },
+  "969685567455498310": {
+    "name": "Coordination",
+    "section": "TEC Coordination",
+    "scope": "include"
+  },
+  "810180622966325289": {
+    "name": "Coordination Voice",
+    "section": "TEC Coordination",
+    "scope": "include"
+  },
+  "1046119033478586578": {
+    "name": "Gravity Twitter",
+    "section": "Archive",
+    "scope": "include"
+  },
+  "1093187640834150411": {
+    "name": "Support",
+    "section": "Archive",
+    "scope": "include"
+  },
+  "913440780914405376": {
+    "name": "Twitter-feed",
+    "section": "Archive",
+    "scope": "include"
+  },
+  "970771021080694845": {
+    "name": "Dework",
+    "section": "Archive",
+    "scope": "include"
+  },
+  "887255327110758400": {
+    "name": "communitas",
+    "section": "Archive",
+    "scope": "include"
+  },
+  "810180622966325293": {
+    "name": "commons-stack",
+    "section": "Archive",
+    "scope": "include"
+  },
+  "1050477872999051418": {
+    "name": "workstreams",
+    "section": "Archive",
+    "scope": "include"
+  },
+  "817453192798666762": {
+    "name": "te-services",
+    "section": "Archive",
+    "scope": "include"
+  },
+  "971402795209076776": {
+    "name": "general magic",
+    "section": "Archive",
+    "scope": "include"
+  },
+  "857623810455109692": {
+    "name": "bptl",
+    "section": "Archive",
+    "scope": "include"
+  },
+  "810180622966325295": {
+    "name": "source-cred",
+    "section": "Archive",
+    "scope": "include"
+  },
+  "810180622966325291": {
+    "name": "1Hive",
+    "section": "Archive",
+    "scope": "include"
+  },
+  "810180622966325296": {
+    "name": "Te-academy",
+    "section": "Archive",
+    "scope": "include"
+  },
+  "887679444867756032": {
+    "name": "onboarding-data",
+    "section": "Archive",
+    "scope": "include"
+  },
+  "810180622634844205": {
+    "name": "soft/gov",
+    "section": "Archive",
+    "scope": "include"
+  },
+  "913086515574358066": {
+    "name": "faq",
+    "section": "Archive",
+    "scope": "include"
+  },
+  "810180622017757192": {
+    "name": "calendars",
+    "section": "Archive",
+    "scope": "include"
+  },
+  "810180623120597022": {
+    "name": "french",
+    "section": "Archive",
+    "scope": "include"
+  },
+  "810180622966325298": {
+    "name": "spanish",
+    "section": "Archive",
+    "scope": "include"
+  },
+  "810180623120597023": {
+    "name": "portuguese",
+    "section": "Archive",
+    "scope": "include"
+  },
+  "817465277855039488": {
+    "name": "play-music",
+    "section": "Archive",
+    "scope": "include"
+  },
+  "974720298228256809": {
+    "name": "writers-guild",
+    "section": "Archive",
+    "scope": "include"
+  },
+  "810180622634844204": {
+    "name": "parameters",
+    "section": "Archive",
+    "scope": "include"
+  },
+  "814861743053471784": {
+    "name": "tec/voting",
+    "section": "Archive",
+    "scope": "include"
+  },
+  "817441781255635024": {
+    "name": "job/board",
+    "section": "Archive",
+    "scope": "include"
+  },
+  "810180622634844203": {
+    "name": "tec/hatch",
+    "section": "Archive",
+    "scope": "include"
+  },
+  "810180622634844207": {
+    "name": "transparency",
+    "section": "Archive",
+    "scope": "include"
+  },
+  "810180622479917064": {
+    "name": "commons-swarm",
+    "section": "Archive",
+    "scope": "include"
+  },
+  "810744413570465813": {
+    "name": "lounge",
+    "section": "Archive",
+    "scope": "include"
+  },
+  "810744615048052767": {
+    "name": "community hall",
+    "section": "Archive",
+    "scope": "include"
+  },
+  "810180622634844201": {
+    "name": "legal",
+    "section": "Archive",
+    "scope": "include"
+  },
+  "972164791479177226": {
+    "name": "te governance guild",
+    "section": "Archive",
+    "scope": "include"
+  },
+  "810180622165213219": {
+    "name": "amplify",
+    "section": "Archive",
+    "scope": "include"
+  },
+  "913086196652081152": {
+    "name": "get involved",
+    "section": "Archive",
+    "scope": "include"
+  },
+  "932649711259766865": {
+    "name": "quantifier support",
+    "section": "Archive",
+    "scope": "include"
+  },
+  "810180622479917065": {
+    "name": "gravity talk",
+    "section": "Archive",
+    "scope": "include"
+  },
+  "810180622336262195": {
+    "name": "praise",
+    "section": "Archive",
+    "scope": "include"
+  },
+  "853927580231270400": {
+    "name": "play music",
+    "section": "Archive",
+    "scope": "exclude"
+  },
+  "1209645576447201371": {
+    "name": "bonding curves",
+    "section": "Archive",
+    "scope": "include"
+  },
+  "831192353812381715": {
+    "name": "reward system",
+    "section": "Archive",
+    "scope": "include"
+  },
+  "1039972148762116207": {
+    "name": "new member log",
+    "section": "Archive",
+    "scope": "exclude"
+  },
+  "1004487351105503333": {
+    "name": "token checker",
+    "section": "Archive",
+    "scope": "include"
+  },
+  "841394842470187018": {
+    "name": "recordings",
+    "section": "Archive",
+    "scope": "include"
+  },
+  "1048306811490537553": {
+    "name": "te ecosystem",
+    "section": "Archive",
+    "scope": "include"
+  },
+  "810180622818869331": {
+    "name": "gravity vc",
+    "section": "Archive",
+    "scope": "include"
+  },
+  "971034149257347082": {
+    "name": "sampo vc",
+    "section": "Archive",
+    "scope": "include"
+  },
+  "887256035335745557": {
+    "name": "communitas vc",
+    "section": "Archive",
+    "scope": "include"
+  },
+  "810180622818869337": {
+    "name": "softgov vc",
+    "section": "Archive",
+    "scope": "include"
+  },
+  "810180622818869329": {
+    "name": "comms vc",
+    "section": "Archive",
+    "scope": "include"
+  },
+  "1024321174831890502": {
+    "name": "orientation call vc",
+    "section": "Archive",
+    "scope": "include"
+  },
+  "1265039592755826919": {
+    "name": "job board",
+    "section": "Archive2",
+    "scope": "include"
+  },
+  "1065739730605576292": {
+    "name": "create a ticket",
+    "section": "Archive2",
+    "scope": "include"
+  },
+  "1093187552032346193": {
+    "name": "information",
+    "section": "Archive2",
+    "scope": "include"
+  },
+  "1093187600141008906": {
+    "name": "grants support",
+    "section": "Archive2",
+    "scope": "include"
+  },
+  "810180622634844202": {
+    "name": "omega",
+    "section": "Archive2",
+    "scope": "include"
+  },
+  "810180622634844200": {
+    "name": "labs",
+    "section": "Archive2",
+    "scope": "include"
+  },
+  "1092494631377326131": {
+    "name": "reputation systems",
+    "section": "Archive2",
+    "scope": "include"
+  },
+  "1104242527231545456": {
+    "name": "tecky utility group",
+    "section": "Archive2",
+    "scope": "include"
+  },
+  "1103740786853564526": {
+    "name": "token launch simulator",
+    "section": "Archive2",
+    "scope": "include"
+  },
+  "1050115272427708466": {
+    "name": "voting systems",
+    "section": "Archive2",
+    "scope": "include"
+  },
+  "1050117836498018365": {
+    "name": "te data",
+    "section": "Archive2",
+    "scope": "include"
+  },
+  "1019654567136342126": {
+    "name": "share it",
+    "section": "Archive2",
+    "scope": "include"
+  },
+  "810180622634844206": {
+    "name": "contributors",
+    "section": "Archive2",
+    "scope": "include"
+  },
+  "810180622479917063": {
+    "name": "comms",
+    "section": "Archive2",
+    "scope": "include"
+  },
+  "1050478620239482941": {
+    "name": "issues",
+    "section": "Archive2",
+    "scope": "include"
+  },
+  "810180622165213222": {
+    "name": "memes",
+    "section": "Archive2",
+    "scope": "include"
+  },
+  "1004135644475433091": {
+    "name": "token holder updates",
+    "section": "Archive2",
+    "scope": "include"
+  },
+  "810180622966325294": {
+    "name": "giveth",
+    "section": "Archive2",
+    "scope": "include"
+  },
+  "810180622966325292": {
+    "name": "cadcad",
+    "section": "Archive2",
+    "scope": "include"
+  },
+  "810180622017757186": {
+    "name": "bot-logs",
+    "section": "System / Bot",
+    "scope": "exclude"
+  },
+  "869173836850020352": {
+    "name": "tec-github-updates",
+    "section": "System / Bot",
+    "scope": "exclude"
+  },
+  "810180622017757185": {
+    "name": "bot-setup",
+    "section": "System / Bot",
+    "scope": "exclude"
+  },
+  "1063538539201036358": {
+    "name": "testing",
+    "section": "System / Bot",
+    "scope": "exclude"
+  },
+  "1046079225716817920": {
+    "name": "moderation",
+    "section": "Moderation",
+    "scope": "exclude"
+  },
+  "864918702297579520": {
+    "name": "coordination (📂)",
+    "section": "TEC Coordination",
+    "scope": "include"
+  }
+}
