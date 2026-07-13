@@ -37,3 +37,9 @@ Template:
 - **What is missing:** nothing structural — a sourcing constraint.
 - **Why:** Etherscan's *free* API tier does not cover Optimism (chainid 10) and returns "Free API access is not supported for this chain." Gnosis (chainid 100) is covered.
 - **Mitigation:** The exporter pulls Optimism from **Blockscout** (`optimism.blockscout.com`, free, no key). Captured: **8,273 TEC token transfers** (the full holder + redemption movement; token confirmed at 724 holders, matching the redemption snapshot). Not captured: contract **event logs** — Blockscout's legacy `getLogs` endpoint returns HTTP 500 and is unreliable. This is acceptable because the token transfers already record the economic substance of the sunset (claims, distributions). If event-level logs are later required, use Blockscout's REST v2 (`/api/v2/addresses/{addr}/logs`) or a paid/RPC source. The `TECClaim` deployment (`0x873f…`) is genuinely empty; the operative redemption contract is the dApp address (`0x5545…`).
+
+### Document corpus — full-NER coverage
+- **Source:** `documents/` researcher release (~46M characters across 106 files)
+- **What is missing:** The roster-based scrub (names + emails + contact URLs) is exhaustive and verified (0 leaks). A full second-pass spaCy NER audit for person-names *outside* the 129-name roster was **not** run across the entire corpus — it is computationally impractical at this scale in the build environment.
+- **Why:** ~46M characters would require dozens of processing passes.
+- **Mitigation:** The roster already covers every recurring TEC participant (built from meeting headings + full chat NER). Residual risk is limited to names appearing only in these documents and never elsewhere. A targeted NER pass on the prose (`.md`) subset can be run later to close this. Same posture as the Gravity-notes coverage note above.

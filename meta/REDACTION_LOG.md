@@ -203,3 +203,14 @@ Full spaCy NER (`en_core_web_sm`) over all 36,490 non-empty in-scope messages pr
 Four real first names were **left unredacted** because they collide with common words and would corrupt readable text: **Max** ("max supply"), **Mark** (verb), **Drew** ("drew a diagram"), **Foster** (verb). Decision recorded per stewardship judgment; reversible by adding them to `meta/redaction_roster.txt` and re-running.
 
 The roster itself (`meta/redaction_roster.txt`) is a list of real names and is **gitignored** — never published.
+
+---
+
+## Full document corpus (researcher release, 2026-07)
+
+All TEC working documents in the source `TECArchive` folder were de-identified and organized into `documents/` (with per-working-group and full `.zip` bundles in `bundles/`). Built by `pipelines/docs/build_release.py`.
+
+- **Scope:** 137 raw files → 106 unique documents after collapsing "Copy of…" duplicates/drafts; formats `.md`, `.xlsx`, `.pptx`.
+- **Method:** roster names + emails + personal contact/profile URLs → `[REDACTED]`; wallet addresses kept (public identifiers). Same 129-name roster as the chat dataset.
+- **Verification:** 0 residual roster-name leaks, 0 emails across all 106 files.
+- **Withheld (not published):** Gravity Call notes, Gravity Mediation form, Gravity observation form, Mediator self-reflection (mediation records); Access Document, Laser Tag Multisig (credentials/signers); TEC Twitter Content Planning (68 MB, size).
